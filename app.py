@@ -83,8 +83,8 @@ if running:
         new_bag()
 
 total = st.session_state.total
-clear = st.session_state.clear
-review = st.session_state.review
+clear = int(st.session_state.get("clear", 0))
+review = int(st.session_state.get("review", 0))
 scanned = clear + review
 
 c1, c2, c3, c4 = st.columns(4)
