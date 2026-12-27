@@ -1,155 +1,491 @@
+
 import random
-import time
 from datetime import datetime
 
 import streamlit as st
-from streamlit_autorefresh import st_autorefresh
 
-st.set_page_config(page_title="AI Airport Luggage Security", page_icon="🛄", layout="wide")
+st.set_page_config(
+    page_title="Airport Luggage Security",
+    page_icon="🛄",
+    layout="wide"
+)
 
-# -------------------- Styling --------------------
+# ---------------- CSS ----------------
 st.markdown("""
 <style>
-.block-container {padding-top: 1.2rem; padding-bottom: 2rem;}
-[data-testid="stMetric"] {background: #111c2d; border: 1px solid #26364c; padding: 14px; border-radius: 12px;}
-.panel {background:#101b2b;border:1px solid #26364c;border-radius:14px;padding:16px;margin-bottom:12px;}
-.small-muted {color:#9fb0c5;font-size:0.85rem;}
-.status-clear {color:#36d399;font-weight:800;}
-.status-review {color:#ffb454;font-weight:800;}
-.scanner {height:150px;background:linear-gradient(90deg,#17283d,#263d59,#17283d);border:2px solid #526b89;border-radius:16px;position:relative;overflow:hidden;}
-.scanner:before {content:"";position:absolute;left:43%;top:0;height:100%;width:14%;background:rgba(67,190,255,.18);border-left:2px solid #4cc9f0;border-right:2px solid #4cc9f0;box-shadow:0 0 24px #4cc9f0;}
-.scanner:after {content:"X-RAY SCAN";position:absolute;left:44%;top:12px;color:#b9efff;font-size:12px;font-weight:800;letter-spacing:2px;}
-.belt {height:92px;background:repeating-linear-gradient(90deg,#263548 0px,#263548 24px,#34485f 25px,#34485f 30px);border:2px solid #526b89;border-radius:12px;position:relative;overflow:hidden;margin-top:8px;}
-.bag {position:absolute;top:19px;width:66px;height:48px;border-radius:9px;background:#c18a52;border:3px solid #e3b47c;box-shadow:inset 0 -8px rgba(0,0,0,.12);}
-.bag:before {content:"";position:absolute;top:-9px;left:22px;width:18px;height:9px;border:3px solid #e3b47c;border-bottom:0;border-radius:6px 6px 0 0;}
-.bag1 {left:8%;animation:move1 7s linear infinite;}
-.bag2 {left:38%;animation:move2 8s linear infinite;}
-.bag3 {left:70%;animation:move3 6s linear infinite;}
-@keyframes move1 {from{transform:translateX(-20px)}to{transform:translateX(850px)}}
-@keyframes move2 {from{transform:translateX(-120px)}to{transform:translateX(850px)}}
-@keyframes move3 {from{transform:translateX(-200px)}to{transform:translateX(850px)}}
-.xray {height:190px;background:#07111e;border:1px solid #2e536c;border-radius:12px;position:relative;overflow:hidden;}
-.xray-bag {position:absolute;left:8%;top:28px;width:82%;height:130px;border:2px solid #80d8ed;border-radius:35px 28px 30px 25px;background:rgba(33,128,166,.18);}
-.item {position:absolute;border-radius:6px;opacity:.9;}
-.item-a {left:22%;top:60px;width:55px;height:22px;background:#f2a65a;transform:rotate(20deg);}
-.item-b {left:52%;top:48px;width:24px;height:72px;background:#b7e4c7;}
-.item-c {left:68%;top:83px;width:52px;height:25px;background:#e76f51;transform:rotate(-12deg);}
-.scanline {position:absolute;top:0;bottom:0;width:4px;background:#58e1ff;box-shadow:0 0 18px #58e1ff;animation:scan 3s linear infinite;}
-@keyframes scan {from{left:5%}to{left:95%}}
+.block-container {padding-top:1rem; max-width:1450px;}
+
+.metric {
+    background:#142238;
+    border:1px solid #344963;
+    border-radius:12px;
+    padding:15px;
+}
+.metric-label {color:#aabbd0;font-size:13px;}
+.metric-value {font-size:28px;font-weight:800;color:white;}
+
+.panel {
+    background:#101d30;
+    border:1px solid #344963;
+    border-radius:12px;
+    padding:15px;
+    margin-bottom:10px;
+}
+
+.belt {
+    height:100px;
+    overflow:hidden;
+    position:relative;
+    border:2px solid #526b88;
+    border-radius:12px;
+    background:repeating-linear-gradient(
+        90deg,#26374c 0 22px,#354b63 22px 28px
+    );
+}
+
+.bag {
+    position:absolute;
+    top:22px;
+    width:65px;
+    height:52px;
+    border-radius:9px;
+    background:#c18a52;
+    border:3px solid #edc18a;
+}
+
+.bag:before {
+    content:"";
+    position:absolute;
+    top:-10px;
+    left:20px;
+    width:18px;
+    height:9px;
+    border:3px solid #edc18a;
+    border-bottom:0;
+    border-radius:6px 6px 0 0;
+}
+
+.bag1 {animation:move 7s linear infinite;left:-80px;}
+.bag2 {animation:move 7s linear 2s infinite;left:-80px;}
+.bag3 {animation:move 7s linear 4s infinite;left:-80px;}
+
+@keyframes move {
+    from {transform:translateX(0);}
+    to {transform:translateX(1400px);}
+}
+
+.scanner {
+    height:130px;
+    margin-top:12px;
+    border:2px solid #526b88;
+    border-radius:12px;
+    background:linear-gradient(
+        90deg,#14283c 0 40%,#16445b 40% 60%,#14283c 60%
+    );
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    position:relative;
+}
+
+.scan-window {
+    width:20%;
+    height:100%;
+    background:#36cfff22;
+    border-left:2px solid #52dfff;
+    border-right:2px solid #52dfff;
+}
+
+.xray {
+    height:180px;
+    background:#07111c;
+    border:1px solid #387087;
+    border-radius:12px;
+    position:relative;
+    overflow:hidden;
+}
+
+.xray-shell {
+    position:absolute;
+    left:8%;
+    top:25px;
+    width:84%;
+    height:130px;
+    border:2px solid #75d9ed;
+    border-radius:28px;
+}
+
+.object1 {
+    position:absolute;
+    left:25%;
+    top:60px;
+    width:55px;
+    height:25px;
+    background:#f2a65a;
+}
+
+.object2 {
+    position:absolute;
+    left:52%;
+    top:45px;
+    width:25px;
+    height:75px;
+    background:#b9e4c7;
+}
+
+.object3 {
+    position:absolute;
+    left:70%;
+    top:85px;
+    width:45px;
+    height:25px;
+    background:#e77c62;
+}
+
+.scanline {
+    position:absolute;
+    top:0;
+    bottom:0;
+    width:3px;
+    background:#66e7ff;
+    box-shadow:0 0 15px #66e7ff;
+    animation:scan 3s linear infinite;
+}
+
+@keyframes scan {
+    from {left:5%;}
+    to {left:95%;}
+}
+
+.good {color:#42d6a0;font-weight:bold;}
+.warning {color:#ffbd69;font-weight:bold;}
 </style>
 """, unsafe_allow_html=True)
 
+
+# ---------------- HEADER ----------------
+
 st.title("🛄 AI Airport Luggage Security System")
-st.caption("Interactive synthetic simulation • Streamlit dashboard • No real CCTV or real passenger data")
+st.caption(
+    "Virtual conveyor belt | X-ray simulation | "
+    "Automated screening dashboard"
+)
+
+
+# ---------------- SIDEBAR ----------------
 
 with st.sidebar:
     st.header("Simulation Controls")
-    running = st.toggle("Run live simulation", value=True)
-    speed = st.slider("Simulation speed", 1, 5, 3)
-    auto_review = st.slider("Review alert rate (%)", 5, 50, 22)
-    st.divider()
-    st.caption("All bags and screening outcomes are synthetic. This demo is not certified airport screening software.")
 
-if "bags" not in st.session_state:
-    st.session_state.bags = []
-    st.session_state.total = 0
-    st.session_state.clear = 0
-    st.session_state.review = 0
-    st.session_state.events = []
-    st.session_state.last_scan = None
-    st.session_state.tick = 0
+    running = st.toggle(
+        "Start simulation",
+        value=True
+    )
+
+    speed = st.selectbox(
+        "Conveyor speed",
+        ["Slow", "Normal", "Fast"],
+        index=1
+    )
+
+    review_rate = st.slider(
+        "Synthetic review rate (%)",
+        5, 50, 20
+    )
+
+    if st.button("Reset Simulation"):
+        for key in [
+            "bag_log",
+            "bag_counter",
+            "clear_count",
+            "review_count",
+            "last_bag",
+            "refresh_count"
+        ]:
+            st.session_state.pop(key, None)
+
+        st.rerun()
+
+    st.divider()
+
+    st.caption(
+        "This is a synthetic educational simulation, "
+        "not certified airport security software."
+    )
+
+
+# ---------------- SESSION STATE ----------------
+
+defaults = {
+    "bag_log": [],
+    "bag_counter": 0,
+    "clear_count": 0,
+    "review_count": 0,
+    "last_bag": None,
+    "refresh_count": 0
+}
+
+for key, value in defaults.items():
+    if key not in st.session_state:
+        st.session_state[key] = value
+
+
+# ---------------- BAG GENERATOR ----------------
 
 def new_bag():
-    st.session_state.total += 1
-    bag_id = f"BAG-{st.session_state.total:04d}"
-    outcome = "REVIEW" if random.randint(1, 100) <= auto_review else "CLEAR"
-    item = random.choice(["clothing + electronics", "books + accessories", "sports equipment", "mixed personal items"])
-    reason = random.choice(["Unclear overlapping shapes", "Dense object cluster", "Image needs human verification"]) if outcome == "REVIEW" else "No simulated alert"
-    bag = {"id": bag_id, "status": outcome, "contents": item, "reason": reason, "time": datetime.now().strftime("%H:%M:%S")}
-    st.session_state.bags.insert(0, bag)
-    st.session_state.bags = st.session_state.bags[:30]
-    if outcome == "CLEAR":
-        st.session_state.clear += 1
+
+    st.session_state["bag_counter"] += 1
+
+    bag_id = f"BAG-{st.session_state['bag_counter']:05d}"
+
+    status = (
+        "REVIEW"
+        if random.randint(1, 100) <= review_rate
+        else "CLEAR"
+    )
+
+    contents = random.choice([
+        "Clothing and personal items",
+        "Books and accessories",
+        "Sports equipment",
+        "Travel toiletries",
+        "Mixed personal belongings"
+    ])
+
+    if status == "REVIEW":
+
+        note = random.choice([
+            "Overlapping shapes",
+            "Dense object cluster",
+            "Unclear synthetic image"
+        ])
+
+        st.session_state["review_count"] += 1
+
     else:
-        st.session_state.review += 1
-    st.session_state.last_scan = bag
-    st.session_state.events.insert(0, f"{bag['time']}  •  {bag_id}  •  {outcome}")
-    st.session_state.events = st.session_state.events[:12]
+
+        note = "No simulated alert"
+
+        st.session_state["clear_count"] += 1
+
+    bag = {
+        "Bag ID": bag_id,
+        "Time": datetime.now().strftime("%H:%M:%S"),
+        "Status": status,
+        "Contents": contents,
+        "Screening Note": note
+    }
+
+    st.session_state["bag_log"].insert(0, bag)
+
+    st.session_state["bag_log"] = (
+        st.session_state["bag_log"][:40]
+    )
+
+    st.session_state["last_bag"] = bag
+
+
+# ---------------- LIVE SIMULATION ----------------
+
+interval = {
+    "Fast": 1000,
+    "Normal": 1800,
+    "Slow": 2800
+}[speed]
 
 if running:
-    st_autorefresh(interval=max(500, 1800 - speed * 250), key="airport_refresh")
-    st.session_state.tick += 1
-    if st.session_state.tick % max(1, 4 - speed // 2) == 0:
-        new_bag()
 
-total = st.session_state.total
-clear = int(st.session_state.get("clear", 0))
-review = int(st.session_state.get("review", 0))
-scanned = clear + review
+    # Use Streamlit's built-in fragment refresh.
+    @st.fragment(run_every=interval / 1000)
+    def live_simulation():
 
-c1, c2, c3, c4 = st.columns(4)
-c1.metric("Bags received", total)
-c2.metric("Scanned", scanned)
-c3.metric("CLEAR", clear)
-c4.metric("REVIEW alerts", review)
+        st.session_state["refresh_count"] += 1
 
-st.markdown("### Live conveyor & scanner")
-st.markdown("""
-<div class="panel">
-  <div style="display:flex;justify-content:space-between;align-items:center;">
-    <b>CONVEYOR LINE 01</b><span class="small-muted">Virtual baggage flow • continuous animation</span>
-  </div>
-  <div class="belt"><div class="bag bag1"></div><div class="bag bag2"></div><div class="bag bag3"></div></div>
-  <div class="scanner" style="margin-top:10px;"></div>
-  <div class="small-muted" style="margin-top:8px;">Bags move through the virtual X-ray station. Scan outcomes below are generated from synthetic simulation rules.</div>
-</div>
-""", unsafe_allow_html=True)
+        if (
+            st.session_state["refresh_count"] == 1
+            or st.session_state["refresh_count"] % 2 == 0
+        ):
+            new_bag()
 
-left, right = st.columns([1.15, 1])
-with left:
-    st.markdown("### Simulated X-ray monitor")
-    if st.session_state.last_scan:
-        bag = st.session_state.last_scan
-        status_color = "#36d399" if bag["status"] == "CLEAR" else "#ffb454"
-        st.markdown(f"""
-        <div class="xray">
-          <div class="xray-bag"></div><div class="item item-a"></div><div class="item item-b"></div><div class="item item-c"></div><div class="scanline"></div>
-        </div>
-        <div style="display:flex;justify-content:space-between;margin-top:8px;">
-          <span><b>{bag['id']}</b></span>
-          <span style="color:{status_color};font-weight:800;">{bag['status']}</span>
-        </div>
-        <div class="small-muted">Synthetic X-ray illustration — not an actual scan or object-recognition result.</div>
-        """, unsafe_allow_html=True)
-        st.write("**Simulated contents:**", bag["contents"])
-        st.write("**Screening note:**", bag["reason"])
-    else:
-        st.info("Start the simulation to generate the first virtual baggage scan.")
+        render_dashboard()
 
-with right:
-    st.markdown("### Manual inspection queue")
-    pending = [b for b in st.session_state.bags if b["status"] == "REVIEW"]
-    if pending:
-        for b in pending[:6]:
-            st.markdown(f"""<div class="panel"><b>{b['id']}</b> <span class="status-review"> • REVIEW</span><br><span class="small-muted">{b['time']} · {b['reason']}</span></div>""", unsafe_allow_html=True)
-    else:
-        st.success("No bags currently waiting for manual review.")
+    def_placeholder = None
 
-st.markdown("### Recent scan history")
-if st.session_state.bags:
-    rows = [{"Bag ID": b["id"], "Time": b["time"], "Simulated contents": b["contents"], "Result": b["status"], "Note": b["reason"]} for b in st.session_state.bags[:12]]
-    st.dataframe(rows, use_container_width=True, hide_index=True)
 else:
-    st.info("No bags scanned yet. Keep the simulation running.")
 
-with st.expander("Live event log"):
-    if st.session_state.events:
-        for event in st.session_state.events:
-            st.write("• " + event)
+    def live_simulation():
+        render_dashboard()
+
+
+# ---------------- DASHBOARD ----------------
+
+def render_dashboard():
+
+    total = st.session_state["bag_counter"]
+    clear = st.session_state["clear_count"]
+    review = st.session_state["review_count"]
+
+    scanned = clear + review
+
+    st.markdown("### Live Statistics")
+
+    c1, c2, c3, c4 = st.columns(4)
+
+    metrics = [
+        ("BAGS RECEIVED", total),
+        ("SCANNED", scanned),
+        ("CLEAR", clear),
+        ("REVIEW ALERTS", review)
+    ]
+
+    for col, (label, value) in zip(
+        [c1, c2, c3, c4], metrics
+    ):
+
+        with col:
+            st.markdown(
+                f"""
+                <div class="metric">
+                    <div class="metric-label">{label}</div>
+                    <div class="metric-value">{value}</div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+    # Conveyor
+
+    st.markdown("### Virtual Conveyor Belt")
+
+    st.markdown("""
+    <div class="panel">
+        <b>CONVEYOR LINE 01</b>
+
+        <div class="belt">
+            <div class="bag bag1"></div>
+            <div class="bag bag2"></div>
+            <div class="bag bag3"></div>
+        </div>
+
+        <div class="scanner">
+            <div class="scan-window"></div>
+        </div>
+
+        <p style="color:#9eb0c6">
+            Virtual baggage moving through the scanner.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # X-ray and queue
+
+    left, right = st.columns(2)
+
+    with left:
+
+        st.markdown("### X-ray Monitor")
+
+        current = st.session_state["last_bag"]
+
+        if current:
+
+            st.markdown("""
+            <div class="xray">
+                <div class="xray-shell"></div>
+                <div class="object1"></div>
+                <div class="object2"></div>
+                <div class="object3"></div>
+                <div class="scanline"></div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            css_class = (
+                "good"
+                if current["Status"] == "CLEAR"
+                else "warning"
+            )
+
+            st.markdown(
+                f"**{current['Bag ID']}** · "
+                f"<span class='{css_class}'>"
+                f"{current['Status']}</span>",
+                unsafe_allow_html=True
+            )
+
+            st.write("Contents:", current["Contents"])
+            st.write("Note:", current["Screening Note"])
+
+        else:
+
+            st.info("Waiting for first baggage scan.")
+
+    with right:
+
+        st.markdown("### Manual Inspection Queue")
+
+        queue = [
+            bag for bag in st.session_state["bag_log"]
+            if bag["Status"] == "REVIEW"
+        ]
+
+        if queue:
+
+            for bag in queue[:5]:
+
+                st.markdown(
+                    f"""
+                    <div class="panel">
+                        <b>{bag['Bag ID']}</b>
+                        <span class="warning"> REVIEW</span>
+                        <br>
+                        <span style="color:#9eb0c6">
+                            {bag['Time']} · {bag['Screening Note']}
+                        </span>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+
+        else:
+
+            st.success("No bags waiting for review.")
+
+    # History
+
+    st.markdown("### Recent Scan History")
+
+    if st.session_state["bag_log"]:
+
+        st.dataframe(
+            st.session_state["bag_log"][:15],
+            use_container_width=True,
+            hide_index=True
+        )
+
     else:
-        st.caption("Events will appear here after scans begin.")
 
-if not running:
-    st.warning("Simulation paused. Turn on 'Run live simulation' in the sidebar to continue.")
+        st.info("No scans available yet.")
 
-st.caption("Prototype limitation: CLEAR/REVIEW decisions are randomized for demonstration. This project does not identify real threats, infer intent, or replace trained airport security personnel.")
+    # Event log
+
+    with st.expander("Live Event Log"):
+
+        for bag in st.session_state["bag_log"][:10]:
+
+            st.write(
+                f"{bag['Time']} | "
+                f"{bag['Bag ID']} | "
+                f"{bag['Status']}"
+            )
+
+
+# ---------------- RUN ----------------
+
+live_simulation()
+
+st.caption(
+    "Disclaimer: Screening outcomes are randomized demo results. "
+    "The X-ray graphic is illustrative and does not analyse actual "
+    "baggage images or detect real prohibited items."
+)
+
