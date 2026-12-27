@@ -28,3 +28,6 @@ streamlit run app.py
 ## Important
 
 This is a visual educational prototype. It uses synthetic data and randomized demo outcomes. It does not perform validated X-ray image analysis, detect real prohibited items, or replace certified airport screening systems.
+
+##URL
+https://aiairportluggagesecurityapp-gurdmruqw.streamlit.app/
